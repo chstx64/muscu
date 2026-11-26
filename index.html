@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2A30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Muscu">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qZSVoglIM4jyxtrAtfzebBJa9uXJHgHqERhgq6odwiQ=' 'sha256-pnsDgB/6aC8rfEvKusP9bGSYvFmm/H2Hv0yA0/8ZsVk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Muscu</title>
+<style id="shellCss">
+:root{--bg:#EEF3F3;--surface:#FFF;--ink:#10242A;--muted:#56686E;--line:#D3DDDF;--accent:#16767C;--accent-ink:#FFF;--down:#B3261E;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1518;--surface:#13242A;--ink:#E3EDEF;--muted:#93A8AE;--line:#25393F;--accent:#45B4BA;--accent-ink:#0B1518;--down:#F2847C;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-text-size-adjust:100%}
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+.box{width:100%;max-width:400px;display:grid;gap:12px}
+.logo{width:64px;height:64px;border-radius:16px;background:#0F2A30;display:grid;place-items:center}
+.logo svg{width:40px;height:40px}
+h1{font-size:28px;margin:0;letter-spacing:-.01em}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+input[type=password]{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;font-size:17px;color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink);font-size:14px}
+.chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}
+.err{color:var(--down);font-weight:600;font-size:14px;min-height:20px;margin:0}
+.fine{font-size:13px;color:var(--muted);margin:0}
+.btn{min-height:48px;padding:0 16px;border-radius:14px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:700 16px var(--font);width:100%}
+.btn:disabled{opacity:.6}
+form{display:grid;gap:12px}
+form[hidden]{display:none}
+summary{color:var(--accent);font-weight:600;font-size:14px;cursor:pointer}
+details p{margin-top:6px}
+</style>
+</head>
+<body>
+<section class="gate" id="gate" aria-live="polite"><div class="box">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="18" width="30" height="4" rx="1.5" fill="#EAF6F6"/><rect x="8.5" y="10" width="4.5" height="20" rx="1.5" fill="#45B4BA"/><rect x="27" y="10" width="4.5" height="20" rx="1.5" fill="#45B4BA"/><rect x="4" y="14" width="4" height="12" rx="1.2" fill="#45B4BA"/><rect x="32" y="14" width="4" height="12" rx="1.2" fill="#45B4BA"/></svg></div>
+  <h1>Muscu</h1>
+  <p class="fine" id="msg">Ouverture…</p>
+  <form id="f" hidden>
+    <input type="text" name="username" autocomplete="username" value="muscu" hidden>
+    <label>Mot de passe<input type="password" id="pw" autocomplete="current-password" required></label>
+    <label class="chk"><input type="checkbox" id="rem" checked><span>Rester déverrouillé sur cet iPhone. L'accès est alors protégé par le code de l'iPhone. Décoché : mot de passe à chaque ouverture.</span></label>
+    <p class="err" id="err"></p>
+    <button class="btn" id="go">Ouvrir</button>
+  </form>
+  <p class="fine" id="ctx"></p>
+  <details><summary>Mot de passe oublié ?</summary>
+    <p class="fine">C'est le secret <b>APP_PASSPHRASE</b> de ton dépôt privé muscu-src. Tu peux en définir un nouveau (Settings → Secrets and variables → Actions), puis relancer « Publier » dans l'onglet Actions. Tes séances restent dans ce téléphone : à l'ouverture suivante, l'app te demandera une fois l'ancien mot de passe pour les ré-chiffrer.</p></details>
+</div></section>
+<script>
+(() => {
+'use strict';
+const C = {"salt":"NCpgCUV9wOMUnnNKV8o2xw==","it":600000,"app":"app-ae96514660.enc","build":"ae96514660"};
+const $ = s => document.querySelector(s);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const AAD = enc.encode('muscu-app');
+let blob = null, attempts = 0;
+
+/* Clé mémorisée : objet CryptoKey non exportable, rangé dans IndexedDB (personne ne peut la lire, même avec les outils du navigateur) */
+function idb() { return new Promise((res, rej) => { try { const r = indexedDB.open('muscu-keys', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+async function kget(k) { try { const db = await idb(); return await new Promise(res => { const q = db.transaction('k').objectStore('k').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function kput(k, v) { try { const db = await idb(); await new Promise((res, rej) => { const tx = db.transaction('k', 'readwrite'); tx.objectStore('k').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch (e) { return false; } }
+async function kdel(k) { try { const db = await idb(); await new Promise(res => { const tx = db.transaction('k', 'readwrite'); tx.objectStore('k').delete(k); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} }
+
+async function derive(p) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(p), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub64(C.salt), iterations: C.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+async function getBlob() {
+  if (blob) return blob;
+  const r = await fetch(C.app, { cache: 'no-cache' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return (blob = new Uint8Array(await r.arrayBuffer()));
+}
+async function openApp(key) {
+  const b = await getBlob();
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: AAD }, key, b.subarray(12));
+  return JSON.parse(dec.decode(pt));
+}
+const badPass = e => e && e.name === 'OperationError';
+
+function launch(app, key, pass, remember) {
+  window.__MUSCU_BOOT = { key, pass, remember, build: C.build, verify: async p => { try { await openApp(await derive(p)); return true; } catch (e) { return false; } } };
+  const old = $('#shellCss'); if (old) old.remove();
+  const st = document.createElement('style'); st.textContent = app.css; document.head.appendChild(st);
+  document.body.className = 'locked';
+  document.body.innerHTML = app.body;
+  const s = document.createElement('script'); s.textContent = app.js; document.body.appendChild(s);
+}
+
+function showForm(message) {
+  $('#msg').textContent = message || 'Carnet privé et chiffré. Entre ton mot de passe.';
+  $('#f').hidden = false;
+  setTimeout(() => $('#pw').focus(), 60);
+}
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const go = $('#go'), err = $('#err'), p = $('#pw').value, rem = $('#rem').checked;
+  go.disabled = true; go.textContent = 'Déchiffrement…'; err.textContent = '';
+  try {
+    const key = await derive(p);
+    const app = await openApp(key);
+    attempts = 0;
+    if (rem) await kput('bundle', key); else await kdel('bundle');
+    $('#pw').value = '';
+    launch(app, key, p, rem);
+  } catch (x) {
+    if (badPass(x)) { attempts++; err.textContent = 'Mot de passe incorrect.'; $('#pw').value = ''; }
+    else err.textContent = "Impossible de charger l'app : vérifie la connexion puis réessaie.";
+    setTimeout(() => { go.disabled = false; go.textContent = 'Ouvrir'; $('#pw').focus(); }, badPass(x) ? Math.min(attempts, 5) * 1000 : 0);
+  }
+});
+
+const isStandalone = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (isIOS() && !isStandalone()) $('#ctx').innerHTML = "<b>Ouverte dans un navigateur, pas depuis l'icône.</b> Sur iPhone, l'app de l'écran d'accueil garde ses propres données : ouvre-la toujours depuis l'icône (Safari → Partager → Sur l'écran d'accueil).";
+
+async function boot() {
+  try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+  if (!(window.crypto && crypto.subtle && window.fetch)) { $('#msg').textContent = "Ce navigateur ne sait pas déchiffrer l'app. Ouvre l'adresse https dans Safari."; return; }
+  const key = await kget('bundle');
+  if (key) {
+    try { const app = await openApp(key); launch(app, key, null, true); return; }
+    catch (x) {
+      if (badPass(x)) { await kdel('bundle'); showForm('Le mot de passe a changé : entre le nouveau.'); return; }
+      showForm("Impossible de charger l'app (réseau ?). Réessaie, ou entre ton mot de passe.");
+      return;
+    }
+  }
+  showForm();
+}
+boot();
+})();
+</script>
+</body>
+</html>
