@@ -1,0 +1,8 @@
+corps.bin.gz : modele 3D du corps humain utilise par les demonstrations.
+
+Source : Z-Anatomy (https://www.z-anatomy.com), derive de BodyParts3D,
+(c) The Database Center for Life Science, licence CC Attribution-ShareAlike.
+Modifications : muscles simplifies et regroupes, corps adapte a l'animation,
+aponevrose abdominale ouverte, chaussures ajoutees, format binaire compact.
+Licence de ce fichier : Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
