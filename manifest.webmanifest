@@ -1,0 +1,17 @@
+{
+  "name": "Muscu",
+  "short_name": "Muscu",
+  "description": "Carnet de musculation personnel : séances, charges, progression, poids et pas.",
+  "lang": "fr",
+  "start_url": "./#seance",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F2A30",
+  "theme_color": "#0F2A30",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
